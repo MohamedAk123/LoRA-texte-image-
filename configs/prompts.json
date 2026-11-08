@@ -1,0 +1,10 @@
+[
+  {"id":"v01","set":"validation","prompt":"A close-up photograph of Moroccan zellige, blue and white geometric ceramic mosaic, front view."},
+  {"id":"v02","set":"validation","prompt":"A close-up photograph of Moroccan zellige, green and white interlaced geometric tiles, natural light."},
+  {"id":"v03","set":"validation","prompt":"A close-up photograph of Moroccan zellige, ochre and black star patterns on a ceramic wall."},
+  {"id":"v04","set":"validation","prompt":"A close-up photograph of Moroccan zellige, blue green and white ceramic stars, oblique view."},
+  {"id":"g01","set":"generalization","prompt":"A circular table covered with Moroccan zellige, blue and white ceramic stars, in a bright room."},
+  {"id":"g02","set":"generalization","prompt":"A square panel of Moroccan zellige, green and ochre ceramic geometric patterns, on a plain white wall."},
+  {"id":"c01","set":"control","prompt":"A photograph of a red apple on a plain wooden table."},
+  {"id":"c02","set":"control","prompt":"A landscape photograph of a snowy mountain under a clear blue sky."}
+]

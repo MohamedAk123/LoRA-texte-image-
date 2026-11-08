@@ -1,0 +1,2 @@
+# Dataset manifests and metadata are checked by their byte hashes.
+data/** -text
