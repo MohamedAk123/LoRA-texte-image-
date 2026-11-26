@@ -106,3 +106,342 @@ python -m zellige_lora.data prepare --output data/processed_v2
 ```
 
 Pour une collecte supplémentaire : `python -m zellige_lora.commons --limit 60`. Les nouveaux fichiers restent des **candidats non validés** ; ils ne sont jamais ajoutés automatiquement au jeu d'entraînement.
+
+---
+
+
+
+## Interface Streamlit connectée à Google Colab
+
+
+
+### 1. Architecture
+
+
+
+Zellige AI Studio utilise une architecture hybride qui sépare l'interface utilisateur de l'environnement d'inférence GPU.
+
+
+
+```text
+
+PC local Windows
+
+&#x20;     |
+
+&#x20;     v
+
+Interface Streamlit (port 8501)
+
+&#x20;     |
+
+&#x20;     v
+
+Cloudflare Quick Tunnel (HTTPS)
+
+&#x20;     |
+
+&#x20;     v
+
+Google Colab
+
+&#x20;     |
+
+&#x20;     v
+
+API FastAPI (port 8000)
+
+&#x20;     |
+
+&#x20;     v
+
+Stable Diffusion 1.5 + LoRA
+
+&#x20;     |
+
+&#x20;     v
+
+GPU Tesla T4
+
+```
+
+
+
+L'interface Streamlit fonctionne localement sur Windows. Les requêtes de génération sont transmises à une API FastAPI exécutée dans Google Colab. Cloudflare Quick Tunnel permet à l'interface locale d'accéder à cette API via une URL HTTPS temporaire.
+
+
+
+### 2. Environnement Google Colab
+
+
+
+Le notebook utilisé pour l'inférence est :
+
+
+
+`colab/zellige_gpu_inference.ipynb`
+
+
+
+Il assure les opérations suivantes :
+
+
+
+1. Préparation de l'environnement d'inférence.
+
+2. Montage de Google Drive.
+
+3. Chargement du modèle Stable Diffusion 1.5.
+
+4. Accès aux six adaptateurs LoRA sauvegardés dans Google Drive.
+
+5. Initialisation de l'API FastAPI.
+
+6. Démarrage du serveur Uvicorn sur le port 8000.
+
+7. Création du tunnel Cloudflare.
+
+
+
+Les six checkpoints disponibles sont :
+
+
+
+| Rang LoRA | Étape |
+
+|---|---|
+
+| Rank 4 | Step 0125 |
+
+| Rank 4 | Step 0250 |
+
+| Rank 8 | Step 0125 |
+
+| Rank 8 | Step 0250 |
+
+| Rank 16 | Step 0125 |
+
+| Rank 16 | Step 0250 |
+
+
+
+Dossier des adaptateurs dans Google Drive :
+
+
+
+`Zellige_AI_Studio/rapid_20261117_141920`
+
+
+
+### 3. API FastAPI
+
+
+
+L'API expose deux endpoints principaux.
+
+
+
+#### Vérification de disponibilité
+
+
+
+`GET /health`
+
+
+
+Permet de vérifier l'état du serveur, le modèle chargé, le GPU utilisé et le nombre de checkpoints disponibles.
+
+
+
+#### Génération d'images
+
+
+
+`POST /generate`
+
+
+
+Cet endpoint reçoit les paramètres de génération et retourne les images générées au format PNG encodé en Base64.
+
+
+
+**Paramètres de la requête :**
+
+
+
+| Paramètre | Type | Valeur par défaut | Contraintes |
+
+|---|---|---|---|
+
+| prompt | String | Obligatoire | 1 à 2000 caractères |
+
+| negative_prompt | String | Prompt négatif prédéfini | 2000 caractères maximum |
+
+| checkpoint | String | Obligatoire | 6 checkpoints disponibles |
+
+| strength | Float | 0.8 | 0 à 1.5 |
+
+| steps | Integer | 30 | 10 à 60 |
+
+| seed | Integer | 42 | 0 à 2147483647 |
+
+| image_count | Integer | 1 | 1 à 4 |
+
+
+
+Le paramètre `strength` contrôle le poids de l'adaptateur LoRA.
+
+
+
+Paramètres internes de génération :
+
+
+
+- Guidance scale : 7.5
+
+- Résolution : 512 × 512 pixels
+
+- Génération séquentielle des images sur le GPU.
+
+- Incrémentation du seed pour chaque image supplémentaire.
+
+
+
+**Sécurité :**
+
+
+
+L'endpoint `/generate` utilise une authentification Bearer Token. Le token est généré dynamiquement au démarrage de l'API.
+
+
+
+### 4. Configuration de l'interface Streamlit
+
+
+
+L'interface locale utilise le fichier :
+
+
+
+`.streamlit/secrets.toml`
+
+
+
+Ce fichier contient l'URL du tunnel Cloudflare et le token d'authentification.
+
+
+
+Exemple de configuration :
+
+
+
+```toml
+
+API_URL = "https://YOUR-CURRENT-TUNNEL.trycloudflare.com"
+
+API_TOKEN = "YOUR_API_TOKEN"
+
+```
+
+
+
+Remplacer les valeurs fictives par l'URL et le token de la session Colab active.
+
+
+
+**Important :** le fichier `secrets.toml` contient des informations sensibles. Il est exclu du dépôt Git grâce au fichier `.gitignore`. Ne jamais publier son contenu.
+
+
+
+### 5. Lancement de l'application
+
+
+
+**Étape 1 — Démarrer Google Colab**
+
+
+
+- Ouvrir `colab/zellige_gpu_inference.ipynb`.
+
+- Connecter un environnement GPU.
+
+- Exécuter les cellules dans l'ordre.
+
+- Attendre le démarrage de FastAPI et du tunnel Cloudflare.
+
+- Récupérer l'URL du tunnel et le token généré.
+
+
+
+**Étape 2 — Configurer Streamlit**
+
+
+
+Mettre à jour `.streamlit/secrets.toml` avec l'URL et le token de la session active.
+
+
+
+**Étape 3 — Démarrer l'interface locale**
+
+
+
+Depuis la racine du projet :
+
+
+
+```powershell
+
+py -3.11 -m streamlit run app/Home.py
+
+```
+
+
+
+L'interface est accessible à l'adresse :
+
+
+
+`http://localhost:8501`
+
+
+
+### 6. Gestion des sessions
+
+
+
+Cloudflare Quick Tunnel fournit une URL temporaire. Après un redémarrage de l'environnement Colab, il faut :
+
+
+
+1. Relancer le notebook.
+
+2. Recharger le modèle et les adaptateurs.
+
+3. Redémarrer FastAPI et le tunnel Cloudflare.
+
+4. Récupérer la nouvelle URL et le nouveau token.
+
+5. Mettre à jour `.streamlit/secrets.toml`.
+
+6. Relancer ou actualiser l'interface Streamlit.
+
+
+
+L'interface locale dépend donc de la disponibilité de la session Google Colab et de son GPU.
+
+
+
+### 7. Technologies utilisées
+
+- Python
+- Streamlit
+- FastAPI
+- Uvicorn
+- PyTorch
+- Hugging Face Diffusers
+- Stable Diffusion 1.5
+- LoRA
+- Google Colab
+- Google Drive
+- Cloudflare Quick Tunnel
+- Pillow

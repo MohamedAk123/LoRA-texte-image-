@@ -16,3 +16,6 @@ dist/
 *.egg-info/
 .env
 
+
+# Local Streamlit secrets
+.streamlit/secrets.toml
