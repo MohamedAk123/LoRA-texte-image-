@@ -6,6 +6,7 @@ Projet 5 : spécialiser un modèle texte-image existant et comparer rangs, étap
 
 ## Soutenance et démonstration
 
+- [Zellige AI Studio — Du texte au zellige (PDF)](reports/Zellige%20AI%20Studio%20du%20texte%20au%20zellige.pdf)
 - [Présentation PowerPoint](reports/Zellige_soutenance_9_diapos.pptx) · [Version PDF](reports/Zellige_soutenance_9_diapos.pdf) · [Mémo oral](reports/Zellige_memo_oral_9_diapos.pdf)
 - [Rapport du projet](reports/rapport_zellige_ai_studio.pdf) · [Fiche de révision](reports/fiche_revision_soutenance_zellige.pdf)
 - [Générateur Streamlit](app/Home.py) · [Notebook d’inférence](colab/zellige_gpu_inference.ipynb) · [Exemple généré](outputs/pinggy_connection_test.png)
