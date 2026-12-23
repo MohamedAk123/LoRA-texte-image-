@@ -4,6 +4,14 @@ Projet 5 : spécialiser un modèle texte-image existant et comparer rangs, étap
 
 **État du projet** — Les données sont préparées. Le pilote et les trois trajectoires de la campagne courte ont produit sept adaptateurs dans Colab. L’évaluation complète reste à terminer. Une sauvegarde de session permet de restaurer ces adaptateurs.
 
+## Soutenance et démonstration
+
+- [Présentation PowerPoint](reports/Zellige_soutenance_9_diapos.pptx) · [Version PDF](reports/Zellige_soutenance_9_diapos.pdf) · [Mémo oral](reports/Zellige_memo_oral_9_diapos.pdf)
+- [Rapport du projet](reports/rapport_zellige_ai_studio.pdf) · [Fiche de révision](reports/fiche_revision_soutenance_zellige.pdf)
+- [Générateur Streamlit](app/Home.py) · [Notebook d’inférence](colab/zellige_gpu_inference.ipynb) · [Exemple généré](outputs/pinggy_connection_test.png)
+
+Pour la démonstration avec les adaptateurs déjà entraînés, suivre la section [Interface Streamlit connectée à Google Colab](#interface-streamlit-connectée-à-google-colab). Les poids sont conservés sur Google Drive. Adapter `MODEL_DIR` dans le notebook au dossier contenant les six adaptateurs.
+
 ## Commencer dans Google Colab
 
 Depuis un clone du dépôt, construire l’archive du projet à partir des données et du code versionnés.
@@ -137,7 +145,7 @@ Interface Streamlit (port 8501)
 
 &#x20;     v
 
-Cloudflare Quick Tunnel (HTTPS)
+Pinggy (HTTPS)
 
 &#x20;     |
 
@@ -167,7 +175,7 @@ GPU Tesla T4
 
 
 
-L'interface Streamlit fonctionne localement sur Windows. Les requêtes de génération sont transmises à une API FastAPI exécutée dans Google Colab. Cloudflare Quick Tunnel permet à l'interface locale d'accéder à cette API via une URL HTTPS temporaire.
+L'interface Streamlit fonctionne localement sur Windows. Les requêtes de génération sont transmises à une API FastAPI exécutée dans Google Colab. Pinggy permet à l'interface locale d'accéder à cette API via une URL HTTPS temporaire.
 
 
 
@@ -199,7 +207,7 @@ Il assure les opérations suivantes :
 
 6. Démarrage du serveur Uvicorn sur le port 8000.
 
-7. Création du tunnel Cloudflare.
+7. Création du tunnel Pinggy.
 
 
 
@@ -327,7 +335,7 @@ L'interface locale utilise le fichier :
 
 
 
-Ce fichier contient l'URL du tunnel Cloudflare et le token d'authentification.
+Ce fichier contient l'URL du tunnel Pinggy et le token d'authentification.
 
 
 
@@ -337,7 +345,7 @@ Exemple de configuration :
 
 ```toml
 
-API_URL = "https://YOUR-CURRENT-TUNNEL.trycloudflare.com"
+API_URL = "https://votre-tunnel.free.pinggy.net"
 
 API_TOKEN = "YOUR_API_TOKEN"
 
@@ -367,7 +375,7 @@ Remplacer les valeurs fictives par l'URL et le token de la session Colab active.
 
 - Exécuter les cellules dans l'ordre.
 
-- Attendre le démarrage de FastAPI et du tunnel Cloudflare.
+- Attendre le démarrage de FastAPI et du tunnel Pinggy.
 
 - Récupérer l'URL du tunnel et le token généré.
 
@@ -391,7 +399,8 @@ Depuis la racine du projet :
 
 ```powershell
 
-py -3.11 -m streamlit run app/Home.py
+python -m pip install -e . streamlit
+python -m streamlit run app/Home.py --server.address 127.0.0.1
 
 ```
 
@@ -409,7 +418,7 @@ L'interface est accessible à l'adresse :
 
 
 
-Cloudflare Quick Tunnel fournit une URL temporaire. Après un redémarrage de l'environnement Colab, il faut :
+Pinggy fournit une URL temporaire. Après un redémarrage de l'environnement Colab, il faut :
 
 
 
@@ -417,7 +426,7 @@ Cloudflare Quick Tunnel fournit une URL temporaire. Après un redémarrage de l'
 
 2. Recharger le modèle et les adaptateurs.
 
-3. Redémarrer FastAPI et le tunnel Cloudflare.
+3. Redémarrer FastAPI et le tunnel Pinggy.
 
 4. Récupérer la nouvelle URL et le nouveau token.
 
@@ -443,5 +452,5 @@ L'interface locale dépend donc de la disponibilité de la session Google Colab 
 - LoRA
 - Google Colab
 - Google Drive
-- Cloudflare Quick Tunnel
+- Pinggy
 - Pillow
